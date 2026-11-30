@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Bris Vile | Admin</title>
+<style>body{margin:0;background:#0e0f11;color:#efe8da;font:15px/1.5 system-ui,sans-serif;padding:20px}h1,h2{color:#f3d99a;font-family:Georgia,serif}
+.in,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #444;background:#17181b;color:inherit}button{background:#dcb46a;color:#1a1405;border:0;font-weight:600;cursor:pointer}
+.k{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.k div{background:#17181b;border:1px solid #2f2a24;border-radius:12px;padding:12px 18px}.k b{display:block;font-size:1.7rem;color:#dcb46a}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2f2a24}th{color:#a89f8b}</style></head><body>
+<h1>Bris Vile scan dashboard</h1>
+<div id="lg"><input class="in" id="pw" type="password" placeholder="Admin password" aria-label="Admin password"> <button id="go">View</button> <span id="er" role="alert"></span></div>
+<div id="out" hidden><div class="k" id="k"></div><h2>Visitors</h2><div class="w"><table id="vt"></table></div><h2>Feedback</h2><div class="w"><table id="ft"></table></div><h2>Latest activity</h2><div class="w"><table id="et"></table></div></div>
+<script>
+const f=t=>new Date(t).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"}),x=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dev=u=>/iPhone|iPad/.test(u)?"iPhone":/Android/.test(u)?"Android":/Windows|Mac/.test(u)?"Computer":"Other";
+document.getElementById("go").onclick=async()=>{const er=document.getElementById("er");er.textContent="";
+const r=await fetch("/api/admin",{headers:{"x-admin-key":document.getElementById("pw").value}});const d=await r.json();if(!r.ok){er.textContent=d.error;return}
+document.getElementById("lg").hidden=true;document.getElementById("out").hidden=false;
+const E=d.events,sc=E.filter(e=>e.ev==="scan"),V={};
+for(const e of E){const v=V[e.vid]||(V[e.vid]={vid:e.vid,name:"",table:"",first:e.ts,last:e.ts,scans:0,views:new Set,ua:e.ua,city:e.city});
+v.first=Math.min(v.first,e.ts);v.last=Math.max(v.last,e.ts);if(e.ev==="scan")v.scans++;if(e.ev.startsWith("view_"))v.views.add(e.ev.slice(5));if(e.name)v.name=e.name;if(e.table)v.table=e.table}
+const today=sc.filter(e=>new Date(e.ts).toDateString()===new Date().toDateString()).length;
+document.getElementById("k").innerHTML=`<div><b>${sc.length}</b>Total scans</div><div><b>${Object.keys(V).length}</b>Unique visitors</div><div><b>${today}</b>Scans today</div><div><b>${d.feedback.length}</b>Feedback</div>`;
+const T=(id,h,rows)=>document.getElementById(id).innerHTML="<tr>"+h.map(c=>"<th>"+c+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("");
+T("vt",["Name","Table","Scans","Viewed","Device","City","Last seen"],Object.values(V).sort((a,b)=>b.last-a.last).map(v=>[x(v.name)||"Guest",x(v.table),v.scans,[...v.views].join(", "),dev(v.ua),x(v.city),f(v.last)]));
+T("ft",["When","Name","Rating","Message"],d.feedback.map(e=>[f(e.ts),x(e.name)||"Guest","★".repeat(e.rating),x(e.msg)]));
+T("et",["When","Visitor","Action"],E.slice(0,150).map(e=>[f(e.ts),x(V[e.vid]&&V[e.vid].name)||x(e.vid.slice(0,6)),x(e.ev)]))};
+document.getElementById("pw").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("go").click()});
+</script></body></html>
