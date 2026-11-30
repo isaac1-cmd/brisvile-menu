@@ -74,7 +74,7 @@ dialog q{display:block;font:italic 600 1.35rem/1.3 var(--serif);margin:12px 0 16
 <div class="grid">
 <a class="r" href="#menu" data-go="Drinks">Drink menu</a><a class="g" href="#menu" data-go="Food">Food menu</a>
 <a class="x" href="#menu" data-go="Happy Hour">Sunday happy hour, 7 to 8 PM</a>
-<a href="#pay">Pay here</a><a class="w" id="waBtn" href="#" hidden>WhatsApp us</a><a href="#review" id="revBtn">Leave a review</a></div>
+<a href="#pay">Pay here</a><a href="#review" id="revBtn">Leave a review</a></div>
 </div></header>
 <div class="tick" aria-label="Weekly activities"><div id="tk"></div></div>
 <nav><div class="tabs" id="tabs"></div><div class="chips" id="chips"></div></nav>
@@ -119,7 +119,7 @@ document.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault
 document.getElementById("q").oninput=render;
 document.getElementById("tk").innerHTML=ACT.concat(ACT).map(a=>`<span><b>${a[0]}</b> · ${a[1]} · ${a[2]}</span>`).join("");
 document.getElementById("act").innerHTML=ACT.map(a=>`<div class="note" style="flex:1 1 220px;margin:0"><div class="kick">${a[0]}</div><h3>${a[1]}</h3><p>${a[2]}</p></div>`).join("");
-if(WA){for(const id of["waBtn","wa"]){const e=document.getElementById(id);e.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hello Bris Vile Hotel, I would like to order.");e.hidden=false;e.style.display="block"}document.getElementById("waBtn").onclick=()=>track("whatsapp");document.getElementById("wa").onclick=()=>track("whatsapp")}
+if(WA){const e=document.getElementById("wa");e.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hello Bris Vile Hotel, I would like to order.");e.style.display="block";e.onclick=()=>track("whatsapp")}
 const g=document.getElementById("gr");g.href=GR;g.onclick=()=>track("google_review");
 document.getElementById("copy").onclick=async e=>{track("copy_account");try{await navigator.clipboard.writeText("4567254419");e.target.textContent="Copied"}catch(_){e.target.textContent="Press and hold the number to copy"}setTimeout(()=>e.target.textContent="Copy account number",2000)};
 let rate=0;const st=document.getElementById("stars");st.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="false" aria-label="${n} star${n>1?"s":""}" data-n="${n}">★</button>`).join("");
